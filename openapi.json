@@ -1,0 +1,116 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Job Feed API",
+    "version": "1.0.0",
+    "description": "Fresher job feed built from data/jobs.json. Cities are normalised (e.g. Bangalore -> Bengaluru) and duplicate posts are removed."
+  },
+  "servers": [{ "url": "/", "description": "This server" }],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Health check",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service is up",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Health" },
+                "example": { "status": "ok", "try_it": "/jobs?city=Pune&q=analyst" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs": {
+      "get": {
+        "summary": "Search jobs",
+        "description": "Returns jobs sorted newest first (by posted_on). All filters are optional and can be combined.",
+        "operationId": "searchJobs",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "description": "City name, case-insensitive. Aliases work: bangalore = Bengaluru, gurgaon = Gurugram, delhi = New Delhi, navi mumbai = Mumbai.",
+            "schema": { "type": "string" },
+            "example": "Pune"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive text to look for in the job title.",
+            "schema": { "type": "string" },
+            "example": "analyst"
+          },
+          {
+            "name": "fresher_only",
+            "in": "query",
+            "required": false,
+            "description": "When true (default) only posts accepting 0 or 1 years of experience are returned. Use false to include experienced roles.",
+            "schema": { "type": "boolean", "default": true }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching jobs, newest first. An empty list means no match.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/JobList" },
+                "example": {
+                  "count": 1,
+                  "jobs": [
+                    {
+                      "id": "J156",
+                      "title": "Data Analyst",
+                      "company": "Acme Labs",
+                      "city": "Pune",
+                      "experience": "0-2 yrs",
+                      "posted_on": "2026-11-13",
+                      "url": "https://jobs.example.com/156"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "ok" },
+          "try_it": { "type": "string" }
+        }
+      },
+      "Job": {
+        "type": "object",
+        "required": ["id", "title", "company", "city", "experience", "posted_on", "url"],
+        "properties": {
+          "id": { "type": "string", "example": "J001" },
+          "title": { "type": "string", "example": "Frontend Developer" },
+          "company": { "type": "string", "example": "Quanta AI" },
+          "city": { "type": "string", "description": "Normalised city name", "example": "Bengaluru" },
+          "experience": { "type": "string", "example": "0 to 1 year" },
+          "posted_on": { "type": "string", "format": "date", "example": "2026-11-22" },
+          "url": { "type": "string", "format": "uri", "example": "https://jobs.example.com/1" }
+        }
+      },
+      "JobList": {
+        "type": "object",
+        "required": ["count", "jobs"],
+        "properties": {
+          "count": { "type": "integer", "example": 1 },
+          "jobs": { "type": "array", "items": { "$ref": "#/components/schemas/Job" } }
+        }
+      }
+    }
+  }
+}
