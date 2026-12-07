@@ -6,4 +6,4 @@
 5. Added Flask `GET /jobs?city=&q=` (+ optional `fresher_only=false`) in app.py. OpenAPI 3 spec in openapi.json, served at /openapi.json with Swagger UI at /docs (a test checks every route is documented). 12 extra tests in tests/test_search.py; the given tests are untouched.
 6. Judgement call: I treat "accepts 0 or 1 years" literally, so "1-3 years" counts as fresher but "2+ years" does not. The sheet is silent on "1-3", I read the issue text as saying yes.
 7. Threw away: a regex-heavy parser for "0 to 1 year" style strings (plain `\d+` plus min() is enough), and a frontend page (backend track only).
-8. Not done: I did not deploy the API (run `python app.py` or `gunicorn app:app`). Experience strings I have not seen (e.g. "6 months") return None and are excluded.
+8. Deployed on Render free tier: https://job-feed-fresher-api.onrender.com (first request may take about 1 minute after idle)
